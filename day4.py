@@ -1,6 +1,5 @@
 import requests
 import time
-import math
 from abc import ABC, abstractmethod
 
 YEAR = 2026
@@ -77,38 +76,21 @@ class AocMeta(ABC):
 
     def run(self):
         inp = self.get_input()
-#         inp = self.process_input("""rro??
-# ?g
-# ?g???
-# ??r?????
-# ??g?
-# ??
-# yy?v?o
-# ???v
-# b?g??
-# ?y??v?or
-# ????r?o
-# ??
-# ?????
-# ?r??v?r
-# """)
 
-        # first_answer = self.first_star(inp)
-        # print(first_answer)
-        # correct = self.submit_answer(level=1, answer=first_answer)
-        # print(f"[*] First star result: {first_answer} ... {'correct' if correct else 'incorrect'}")
-        #
-        # if not correct:
-        #     return False
+        first_answer = self.first_star(inp)
+        correct = self.submit_answer(level=1, answer=first_answer)
+        print(f"[*] First star result: {first_answer} ... {'correct' if correct else 'incorrect'}")
 
-        # time.sleep(10)
+        if not correct:
+            return False
+
+        time.sleep(10)
 
         second_answer = self.second_star(inp)
-        print(second_answer)
         correct = self.submit_answer(level=2, answer=second_answer)
         print(f"[*] Second star result: {second_answer} ... {'correct' if correct else 'incorrect'}")
 
-        # return correct
+        return correct
 
 
 class Solution(AocMeta):
@@ -119,7 +101,8 @@ class Solution(AocMeta):
             barcodes.append(row.strip())
         return {"barcodes": barcodes}
 
-    def _is_repeating(self, substring, string):
+    @staticmethod
+    def _is_repeating(substring, string):
         def compare(string1, string2):
             if len(string1) >= len(string2):
                 string1 = string1[: len(string2)]
@@ -153,12 +136,13 @@ class Solution(AocMeta):
             else:
                 substring = update(substring, part_to_compare)
         return True
-    
-    def _find_smallest(self, barcode):
+
+    @staticmethod
+    def _find_smallest(barcode):
         last = None
         for i in reversed(range(len(barcode) + 1)):
             substring = barcode[: i]
-            is_repeating = self._is_repeating(str(substring), str(barcode))
+            is_repeating = Solution._is_repeating(str(substring), str(barcode))
             if is_repeating:
                 last = i
         return last
@@ -168,7 +152,7 @@ class Solution(AocMeta):
         barcodes = inp.get("barcodes", [])
         all_smallest = []
         for barcode in barcodes:
-            smallest = self._find_smallest(barcode)
+            smallest = Solution._find_smallest(barcode)
             all_smallest.append(smallest)
         return sum(all_smallest)
 
@@ -177,7 +161,7 @@ class Solution(AocMeta):
         barcodes = ["".join(barcodes)]
         all_smallest = []
         for barcode in barcodes:
-            smallest = self._find_smallest(barcode)
+            smallest = Solution._find_smallest(barcode)
             all_smallest.append(smallest)
         return sum(all_smallest)
 
